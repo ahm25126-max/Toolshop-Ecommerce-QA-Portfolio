@@ -1,0 +1,679 @@
+{
+  "info": {
+    "_postman_id": "a6a64795-63c6-46fb-9642-3a389d29ad17",
+    "name": "Toolshop API Testing",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "60292766",
+    "_collection_link": "https://go.postman.co/collection/60292766-a6a64795-63c6-46fb-9642-3a389d29ad17?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "GET Home Page ALL DETAILS",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Verify status code\npm.test(\"Status code is 200\", function () {\n    pm.response.to.have.status(200);\n});\n\n// Verify response time\npm.test(\"Response time is acceptable\", function () {\n    pm.expect(pm.response.responseTime).to.be.below(5000);\n});\n\n// Verify JSON response\npm.test(\"Response is valid JSON\", function () {\n    pm.response.to.be.json;\n});\n\nconst response = pm.response.json();\n\n// 1. Verify pagination object\npm.test(\"Pagination information exists\", function () {\n    pm.expect(response).to.have.property(\"current_page\");\n    pm.expect(response).to.have.property(\"last_page\");\n    pm.expect(response).to.have.property(\"total\");\n});\n\n// 2. Verify products is an array\npm.test(\"Products data is an array\", function () {\n    pm.expect(response.data).to.be.an(\"array\");\n});\n\n// 3. Verify products count per page\npm.test(\"Page contains 9 products\", function () {\n    pm.expect(response.data).to.have.lengthOf(9);\n});\n\n// 4. Verify product required fields\npm.test(\"Every product has required fields\", function () {\n    response.data.forEach(product => {\n        pm.expect(product).to.have.property(\"id\");\n        pm.expect(product).to.have.property(\"name\");\n        pm.expect(product).to.have.property(\"price\");\n    });\n});\n\n// 5. Verify product prices\npm.test(\"All product prices are positive numbers\", function () {\n    response.data.forEach(product => {\n        pm.expect(product.price).to.be.a(\"number\");\n        pm.expect(product.price).to.be.above(0);\n    });\n});\n\n// 6. Verify product names are not empty\npm.test(\"All product names are not empty\", function () {\n    response.data.forEach(product => {\n        pm.expect(product.name).to.be.a(\"string\").and.not.empty;\n    });\n});\n"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/products",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "products"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "GET Single Product",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "\r\nconst product = pm.response.json();\r\n\r\npm.test(\"Status code is 200\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"Product ID matches requested ID\", function () {\r\n    pm.expect(product.id).to.eql(\"01M7ZM8BKNV9SP474H06YNWQ78\");\r\n});\r\n\r\npm.test(\"Product name is not empty\", function () {\r\n    pm.expect(product.name).to.be.a(\"string\").and.not.empty;\r\n});\r\n\r\npm.test(\"Product price is valid\", function () {\r\n    pm.expect(product.price).to.be.a(\"number\");\r\n    pm.expect(product.price).to.be.above(0);\r\n});\r\n\r\npm.test(\"Product has category\", function () {\r\n    pm.expect(product.category).to.be.an(\"object\");\r\n    pm.expect(product.category.name).to.be.a(\"string\").and.not.empty;\r\n});\r\n\r\npm.test(\"Product has brand\", function () {\r\n    pm.expect(product.brand).to.be.an(\"object\");\r\n    pm.expect(product.brand.name).to.be.a(\"string\").and.not.empty;\r\n});\r\n\r\npm.test(\"Product has description\", function () {\r\n    pm.expect(product.description).to.be.a(\"string\").and.not.empty;\r\n});\r\n"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/products/01M7ZM8BKNV9SP474H06YNWQ78",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "products",
+            "01M7ZM8BKNV9SP474H06YNWQ78"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "GET Non-Existing Product",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "\r\npm.test(\"Invalid product returns 404\", function () {\r\n    pm.response.to.have.status(404);\r\n});\r\n\r\npm.test(\"Response time is acceptable\", function () {\r\n    pm.expect(pm.response.responseTime).to.be.below(5000);\r\n});\r\n"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/products/IIMR5EHIEHT5EIT5HI45",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "products",
+            "IIMR5EHIEHT5EIT5HI45"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "GET PAGE 2 ",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "\r\nconst response = pm.response.json();\r\n\r\npm.test(\"Status code is 200\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"Current page is 2\", function () {\r\n    pm.expect(response.current_page).to.eql(2);\r\n});\r\n\r\npm.test(\"Products data is an array\", function () {\r\n    pm.expect(response.data).to.be.an(\"array\");\r\n});\r\n\r\npm.test(\"Page contains 9 products\", function () {\r\n    pm.expect(response.data).to.have.lengthOf(9);\r\n});\r\n\r\npm.test(\"Total products count is valid\", function () {\r\n    pm.expect(response.total).to.be.at.least(9);\r\n});\r\n"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/products?page=2",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "products"
+          ],
+          "query": [
+            {
+              "key": "page",
+              "value": "2"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "GET Search Products",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "\r\nconst response = pm.response.json();\r\n\r\npm.test(\"Search returns status 200\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"Search results are not empty\", function () {\r\n    pm.expect(response.data).to.be.an(\"array\").that.is.not.empty;\r\n});\r\n\r\npm.test(\"All results match the search keyword\", function () {\r\n    response.data.forEach(product => {\r\n        const name = product.name.toLowerCase();\r\n        const description = product.description.toLowerCase();\r\n\r\n        pm.expect(\r\n            name.includes(\"pliers\") || description.includes(\"pliers\")\r\n        ).to.eql(true);\r\n    });\r\n});\r\n\r\npm.test(\"Total matches returned results\", function () {\r\n    pm.expect(response.total).to.eql(response.data.length);\r\n});\r\n\r\npm.test(\"Search pagination is correct\", function () {\r\n    pm.expect(response.current_page).to.eql(1);\r\n    pm.expect(response.last_page).to.eql(1);\r\n});\r\n\r\npm.test(\"All results have valid product IDs\", function () {\r\n    response.data.forEach(product => {\r\n        pm.expect(product.id).to.be.a(\"string\").and.not.empty;\r\n    });\r\n});\r\n"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/products/search?q=pliers",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "products",
+            "search"
+          ],
+          "query": [
+            {
+              "key": "q",
+              "value": "pliers"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "GET Negative Search",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const response = pm.response.json();\r\n\r\npm.test(\"Search request returns status 200\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"Search data is an empty array\", function () {\r\n    pm.expect(response.data).to.be.an(\"array\").that.is.empty;\r\n});\r\n\r\npm.test(\"Total results count is zero\", function () {\r\n    pm.expect(response.total).to.eql(0);\r\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/products/search?q=Ahmedessam",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "products",
+            "search"
+          ],
+          "query": [
+            {
+              "key": "q",
+              "value": "Ahmedessam"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Filter Products by Category - Hammer",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const response = pm.response.json();\nconst categoryId = \"01M7ZM8BHWBG0KCV5JNW9JRC27\";\n\npm.test(\"Category filter returns status 200\", function () {\n    pm.response.to.have.status(200);\n});\n\npm.test(\"Products data is an array\", function () {\n    pm.expect(response.data).to.be.an(\"array\");\n});\n\npm.test(\"Category filter returns matching products\", function () {\n    pm.expect(response.data).to.be.an(\"array\").that.is.not.empty;\n\n    response.data.forEach(product => {\n        pm.expect(product.category.id).to.eql(categoryId);\n    });\n});\n\npm.test(\"All returned products belong to hammer\", function () {\n    response.data.forEach(product => {\n        pm.expect(product.category.name.toLowerCase()).to.eql(\"hammer\");\n    });\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/products?by_category=01M7ZM8BHWBG0KCV5JNW9JRC27",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "products"
+          ],
+          "query": [
+            {
+              "key": "by_category",
+              "value": "01M7ZM8BHWBG0KCV5JNW9JRC27"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Sort Products by Price - Low to High",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const response = pm.response.json();\r\n\r\npm.test(\"Sorting request returns status 200\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"Products data is an array\", function () {\r\n    pm.expect(response.data).to.be.an(\"array\");\r\n});\r\n\r\npm.test(\"Products are returned\", function () {\r\n    pm.expect(response.data).to.be.an(\"array\").that.is.not.empty;\r\n});\r\n\r\npm.test(\"Prices are sorted from low to high\", function () {\r\n    const prices = response.data.map(product => product.price);\r\n\r\n    pm.expect(prices.length).to.be.above(1);\r\n\r\n    for (let i = 1; i < prices.length; i++) {\r\n        pm.expect(prices[i]).to.be.at.least(prices[i - 1]);\r\n    }\r\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/products?sort=price,asc",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "products"
+          ],
+          "query": [
+            {
+              "key": "sort",
+              "value": "price,asc"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Filter Pliers and Sort by Price - low to high",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const response = pm.response.json();\r\nconst categoryId = \"01M7ZM8BHWBG0KCV5JNW9JRC2B\";\r\n\r\npm.test(\"Request returns status 200\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"Products data is a non-empty array\", function () {\r\n    pm.expect(response.data).to.be.an(\"array\").that.is.not.empty;\r\n});\r\n\r\npm.test(\"All products belong to the Pliers category\", function () {\r\n    response.data.forEach(product => {\r\n        pm.expect(product.category.id).to.eql(categoryId);\r\n        pm.expect(product.category.name.toLowerCase()).to.eql(\"pliers\");\r\n    });\r\n});\r\n\r\npm.test(\"Prices are sorted from low to high\", function () {\r\n    const prices = response.data.map(product => product.price);\r\n\r\n    for (let i = 1; i < prices.length; i++) {\r\n        pm.expect(prices[i]).to.be.at.least(prices[i - 1]);\r\n    }\r\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/products?by_category=01M7ZM8BHWBG0KCV5JNW9JRC2B&sort=price,asc",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "products"
+          ],
+          "query": [
+            {
+              "key": "by_category",
+              "value": "01M7ZM8BHWBG0KCV5JNW9JRC2B"
+            },
+            {
+              "key": "sort",
+              "value": "price,asc"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST LOGIN",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const response = pm.response.json();\r\n\r\npm.test(\"Login returns status 200\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"Access token is returned\", function () {\r\n    pm.expect(response.access_token).to.be.a(\"string\").and.not.empty;\r\n});\r\n\r\nif (response.access_token) {\r\n    pm.environment.set(\"token\", response.access_token);\r\n}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"email\": \"customer2@practicesoftwaretesting.com\",\r\n  \"password\": \"welcome01\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/users/login",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "users",
+            "login"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "GET Get Current User details",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const response = pm.response.json();\r\n\r\npm.test(\"Authenticated user request returns status 200\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"User profile contains an email\", function () {\r\n    pm.expect(response.email).to.be.a(\"string\").and.not.empty;\r\n});\r\n\r\npm.test(\"User profile contains an ID\", function () {\r\n    pm.expect(response.id).to.be.a(\"string\").and.not.empty;\r\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/users/me",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "users",
+            "me"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Check Authorization - Customer Cannot List Users",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const response = pm.response.json();\r\n\r\npm.test(\"Regular customer is denied access to the users list\", function () {\r\n    pm.response.to.have.status(401);\r\n});\r\n\r\npm.test(\"Unauthorized message is returned\", function () {\r\n    pm.expect(response.message).to.eql(\"Unauthorized\");\r\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/users?page=1",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "users"
+          ],
+          "query": [
+            {
+              "key": "page",
+              "value": "1"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "LOGIN ADMIN",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const response = pm.response.json();\r\n\r\npm.test(\"Admin login returns status 200\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"Admin access token is returned\", function () {\r\n    pm.expect(response.access_token).to.be.a(\"string\").and.not.empty;\r\n});\r\n\r\nif (response.access_token) {\r\n    pm.environment.set(\"admin_token\", response.access_token);\r\n}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"email\": \"admin@practicesoftwaretesting.com\",\r\n  \"password\": \"welcome01\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/users/login",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "users",
+            "login"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Create QA Test Product",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const response = pm.response.json();\r\n\r\npm.test(\"Product is created with status 201\", function () {\r\n    pm.response.to.have.status(201);\r\n});\r\n\r\npm.test(\"Created product has an ID\", function () {\r\n    pm.expect(response.id).to.be.a(\"string\").and.not.empty;\r\n});\r\n\r\npm.test(\"Created product has the expected name and price\", function () {\r\n    pm.expect(response.name).to.include(\"Postman QA Test Product\");\r\n    pm.expect(response.price).to.eql(9.99);\r\n});\r\n\r\npm.test(\"Created product belongs to the Pliers category\", function () {\r\n    pm.expect(response.category.id).to.eql(\"01M7ZM8BHWBG0KCV5JNW9JRC2B\");\r\n});\r\n\r\nif (response.id) {\r\n    pm.environment.set(\"test_product_id\", response.id);\r\n}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"name\": \"Postman QA Test Product {{$guid}}\",\r\n  \"description\": \"Temporary product created for API testing\",\r\n  \"price\": 9.99,\r\n  \"category_id\": \"01M7ZM8BHWBG0KCV5JNW9JRC2B\",\r\n  \"brand_id\": \"01M7ZM8B6TGG8MNMD3EQA21Y2V\",\r\n  \"product_image_id\": \"01M7ZM8BJA6E8XN0SF0VGND46E\",\r\n  \"is_location_offer\": false,\r\n  \"is_rental\": false\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/products",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "products"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Cart Creation",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const response = pm.response.json();\r\n\r\npm.test(\"Cart is created with status 201\", function () {\r\n    pm.response.to.have.status(201);\r\n});\r\n\r\npm.test(\"Created cart has an ID\", function () {\r\n    pm.expect(response.id).to.be.a(\"string\").and.not.empty;\r\n});\r\n\r\nif (response.id) {\r\n    pm.environment.set(\"test_cart_id\", response.id);\r\n}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/carts",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "carts"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Created Product",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const response = pm.response.json();\n\npm.test(\"Product is added to cart with status 404\", function () {\n    pm.response.to.have.status(404);\n});\n\npm.test(\"Cart confirms the item was added\", function () {\n    pm.expect(response.result).to.eql(\"item added or updated\");\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"product_id\": \"{{test_product_id}}\",\n  \"quantity\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/carts/{{test_cart_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "carts",
+            "{{test_cart_id}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Creating Ahmed Essam Product",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const response = pm.response.json();\r\n\r\npm.test(\"Product is created with status 201\", function () {\r\n    pm.response.to.have.status(201);\r\n});\r\n\r\nif (pm.response.code === 201 && response.id) {\r\n    pm.test(\"Created product has the requested name and price\", function () {\r\n        pm.expect(response.name).to.eql(\"Ahmed Essam\");\r\n        pm.expect(response.price).to.eql(13.41);\r\n    });\r\n\r\n    pm.environment.set(\"test_product_id\", response.id);\r\n}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"name\": \"Ahmed Essam\",\r\n  \"description\": \"Ergonomic claw hammer featuring an advanced shock reduction grip system that absorbs up to 70% of impact vibrations, protecting your wrist, elbow, and shoulder during prolonged nailing sessions. The 450g carbon steel head is precision-balanced and heat-treated for maximum hardness, ensuring accurate nail driving with minimal effort on every swing. The curved claw design effortlessly removes nails without damaging surrounding wood surfaces, making it equally useful for construction and renovation work. A fiberglass-reinforced handle combines lightweight strength with exceptional durability that far outlasts traditional wooden handles. The overmolded soft-grip zone conforms to your hand shape for a custom-feeling, fatigue-free hold throughout long working days. Recommended for professional framing, carpentry, and renovation projects where operator comfort matters as much as striking performance.\",\r\n  \"price\": 13.41,\r\n  \"category_id\": \"01M81B64F0Q4TNYEA7HR2Z9XVH\",\r\n  \"brand_id\": \"01M81B643H949N1W0NY7V58ZFH\",\r\n  \"product_image_id\": \"01M81B64FB3X05WBW5EDGPAVM8\",\r\n  \"is_location_offer\": true,\r\n  \"is_rental\": false\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/products",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "products"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Name update",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Deleted product returns 404\", function () {\n    pm.response.to.have.status(404);\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://api.practicesoftwaretesting.com/products/{{product_id}}",
+          "protocol": "https",
+          "host": [
+            "api",
+            "practicesoftwaretesting",
+            "com"
+          ],
+          "path": [
+            "products",
+            "{{product_id}}"
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "json_web_token_08dk",
+      "secret": true
+    }
+  ]
+}

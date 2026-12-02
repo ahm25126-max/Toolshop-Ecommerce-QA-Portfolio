@@ -15,15 +15,16 @@ export default defineConfig({
   reporter: 'html',
 
   // Browser settings
-  use: {
-    headless: false,
+  
+use: {
+  headless: !!process.env.CI,
 
-    launchOptions: {
-      slowMo: 2000,
-    },
-
-    trace: 'on-first-retry',
+  launchOptions: {
+    slowMo: process.env.CI ? 0 : 2000,
   },
+
+  trace: 'on-first-retry',
+},
 
   // Browser projects
   projects: [

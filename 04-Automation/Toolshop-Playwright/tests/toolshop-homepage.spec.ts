@@ -177,25 +177,29 @@ test('TC-008 - Inspect Negative Cart Quantity', async ({ page }) => {
 // TC-009: Inspect Empty Cart Quantity
 // ==========================================
 
-test('TC-009 - Inspect Empty Cart Quantity', async ({ page }) => {
+
+
+test('TC-009 - Verify Minimum Quantity After Clearing', async ({ page }) => {
   await openCartWithHammer(page);
 
   const quantityInput = page.locator('input[type="number"]');
 
   await quantityInput.fill('');
-  await quantityInput.press('Tab');
 
   console.log(
-    'Quantity after clearing the field:',
+    'Quantity before leaving input:',
     await quantityInput.inputValue()
   );
 
+  await quantityInput.press('Tab');
+
+  await expect(quantityInput).toHaveValue('1');
+
   console.log(
-    'Cart after clearing the quantity:',
-    (await page.locator('body').innerText()).slice(0, 1200)
+    'Quantity after leaving input:',
+    await quantityInput.inputValue()
   );
 });
-
 
 // ==========================================
 // TC-010: Sort Products by Name Z to A
